@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI - Bhinneka Tunggal Ika | SMAN 03 Bombana</title>
+    <style>
+        /* CSS RESET & UTAMA (Rasio Fleksibel mengarah ke 16:9) */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #121214;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        /* Container Utama dengan Rasio Tegas 16:9 */
+        .app-container {
+            width: 100%;
+            max-width: 1280px; /* Standar HD 720p */
+            aspect-ratio: 16 / 9;
+            background: #1a1a24;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            border: 1px solid #2d2d3d;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(90deg, #1e3a8a, #3b82f6);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #2563eb;
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            color: #ffffff;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        header .badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* BODY UTAMA SPLIT 50:50 */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* PANEL KIRI (Konten & Menu) */
+        .left-panel {
+            width: 50%;
+            border-right: 2px solid #2d2d3d;
+            display: flex;
+            flex-direction: column;
+            background: #161622;
+        }
+
+        /* Navigasi Internal Menu */
+        .nav-tabs {
+            display: flex;
+            background: #1f1f2e;
+            border-bottom: 1px solid #2d2d3d;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            color: #f8fafc;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .tab-btn.active {
+            color: #3b82f6;
+            background: #161622;
+            border-bottom: 3px solid #3b82f6;
+        }
+
+        /* Area Tampilan Konten Dinamis */
+        .content-body {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Tipografi Konten */
+        h2 {
+            color: #3b82f6;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            border-left: 4px solid #3b82f6;
+            padding-left: 10px;
+        }
+
+        .scrollbox {
+            background: #1e1e2f;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #2d2d3d;
+        }
+
+        ol, ul {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* GAYA EVALUASI/KUIS */
+        .quiz-container {
+            background: #1e1e2f;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #2d2d3d;
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #f8fafc;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            background: #252538;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .option-item:hover {
+            background: #2d2d44;
+            border-color: #4b5563;
+        }
+
+        .option-item.selected {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+            color: #60a5fa;
+        }
+
+        .quiz-nav {
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .action-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .action-btn:hover {
+            background: #2563eb;
+        }
+
+        /* PANEL KANAN (3D Frame Full) */
+        .right-panel {
+            width: 50%;
+            height: 100%;
+            background: #0f0f14;
+            position: relative;
+        }
+
+        .iframe-container {
+            width: 100%;
+            height: 100%;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* FOOTER */
+        footer {
+            background: #11111a;
+            padding: 10px 25px;
+            font-size: 0.8rem;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #2d2d3d;
+        }
+
+        /* REKAP SKOR */
+        .result-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .score-big {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #10b981;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <header>
+        <h1>Asal-Usul & Makna Bhinneka Tunggal Ika</h1>
+        <div class="badge">PPKn Kelas X | Fase E</div>
+    </header>
+
+    <div class="main-content">
+        
+        <div class="left-panel">
+            <nav class="nav-tabs">
+                <button class="tab-btn active" onclick="switchTab('tujuan')">Tujuan</button>
+                <button class="tab-btn" onclick="switchTab('materi')">Uraian Materi</button>
+                <button class="tab-btn" onclick="switchTab('evaluasi')">Evaluasi Kuis</button>
+            </nav>
+
+            <div class="content-body">
+                
+                <div id="tujuan" class="content-section active">
+                    <h2>Tujuan Pembelajaran</h2>
+                    <div class="scrollbox">
+                        <p><strong>Capaian Pembelajaran:</strong></p>
+                        <p style="margin-bottom: 12px; color: #cbd5e1;">Peserta didik mampu menganalisis asal-usul, makna, dan implementasi semboyan Bhinneka Tunggal Ika dalam kehidupan bermasyarakat, berbangsa, dan bernegara di tengah keberagaman.</p>
+                        
+                        <p><strong>Tujuan Instruksional Khusus:</strong></p>
+                        <ol>
+                            <li>Menjelaskan sejarah asal-usul semboyan Bhinneka Tunggal Ika yang bersumber dari Kitab Sutasoma.</li>
+                            <li>Menganalisis makna filosofis persatuan dalam keberagaman secara kritis.</li>
+                            <li>Menghubungkan nilai keberagaman dengan arsitektur lokal kearifan suku Buton melalui model **Rumah Banua Tada**.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div id="materi" class="content-section">
+                    <h2>Uraian Materi</h2>
+                    <div class="scrollbox" style="max-height: 260px; overflow-y: auto;">
+                        <p><strong>1. Asal-Usul Sejarah</strong><br>
+                        Semboyan dipetik dari <em>Kitab Sutasoma</em> karya <em>Empu Tantular</em> pada abad ke-14 masa Kerajaan Majapahit. Konsep awalnya berbunyi "Bhinneka Tunggal Ika Tan Hana Dharma Mangrwa" untuk merukunkan umat Hindu dan Buddha.</p><br>
+                        
+                        <p><strong>2. Makna Filosofis</strong><br>
+                        Secara harfiah berarti "Beraneka ragam itu satu". Walaupun bangsa Indonesia memiliki kemajemukan suku, bahasa, adat, dan agama, namun sejatinya merupakan kesatuan utuh dalam bingkai NKRI.</p><br>
+
+                        <p><strong>3. Refleksi Konteks Lokal: Rumah Banua Tada</strong><br>
+                        Keberagaman struktural tampak nyata pada arsitektur tradisional. <strong>Rumah Banua Tada</strong> (Suku Buton, Sulawesi Tenggara) memiliki tiang dan tata ruang berlapis yang menyimbolkan stratifikasi sosial, namun bersatu kokoh dalam keselarasan hunian. <em>(Eksplorasi maketnya di panel kanan!)</em></p>
+                    </div>
+                </div>
+
+                <div id="evaluasi" class="content-section">
+                    <h2>Evaluasi Kemampuan</h2>
+                    <div id="quiz-box" class="quiz-container">
+                        <div class="question-text" id="question-text">Memuat pertanyaan...</div>
+                        <ul class="options-list" id="options-list">
+                            </ul>
+                        <div class="quiz-nav">
+                            <span id="quiz-progress" style="font-size: 0.85rem; color:#94a3b8; align-self:center;">Soal 1 dari 10</span>
+                            <button class="action-btn" id="next-btn" onclick="nextQuestion()">Lanjut</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="iframe-container">
+                <iframe 
+                    src="https://asblr.com/yD8Ub3" 
+                    allowfullscreen 
+                    allow="xr-spatial-tracking; gyroscope; accelerometer; magnetometer">
+                </iframe>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <div>Penyusun: <strong>Wahyuni Pua Aru, S.Pd., M.Pd</strong></div>
+        <div>SMAN 03 Bombana &copy; 2026</div>
+    </footer>
+
+</div>
+
+<script>
+    // LOGIKA PERPINDAHAN TAB MENU
+    function switchTab(tabId) {
+        document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // DATA DAN LOGIKA KUIS INTERAKTIF (10 SOAL)
+    const questions = [
+        { q: "Semboyan Bhinneka Tunggal Ika pertama kali ditemukan dalam kitab kuno masa Majapahit, yaitu...", o: ["Kitab Negarakertagama", "Kitab Sutasoma", "Kitab Arjunawiwaha", "Kitab Pararaton", "Kitab Sundayana"], a: 1 },
+        { q: "Siapakah pujangga terkenal yang menggubah kalimat Bhinneka Tunggal Ika?", o: ["Empu Prapanca", "Empu Sedah", "Empu Tantular", "Empu Panuluh", "Gajah Mada"], a: 2 },
+        { q: "Arti secara harfiah dari kata 'Bhinneka' pada Jawa Kuno ialah...", o: ["Satu kesatuan", "Beraneka ragam", "Berbeda tapi satu", "Tidak mendua", "Ikatan kokoh"], a: 1 },
+        { q: "Arti dari potongan kalimat 'Tan Hana Dharma Mangrwa' adalah...", o: ["Berbeda-beda tetap satu", "Tidak ada pengabdian mendua", "Tidak ada kebenaran yang mendua", "Keadilan sosial menyeluruh", "Bersatu kita teguh"], a: 2 },
+        { q: "Pada awal abad ke-14, konsep ini dipakai sebagai instrumen toleransi keagamaan antara...", o: ["Islam dan Kristen", "Hindu dan Buddha", "Konghucu dan Taoisme", "Animisme dan Dinamisme", "Hindu dan Islam"], a: 1 },
+        { q: "Tokoh yang mengusulkan pertama kali agar frasa ini dimasukkan ke lambang Garuda Pancasila...", o: ["Ir. Soekarno", "Mohammad Hatta", "Sultan Hamid II", "Mohammad Yamin", "Ki Hajar Dewantara"], a: 2 },
+        { q: "Prinsip utama Bhinneka Tunggal Ika bagi kemajemukan Indonesia yaitu...", o: ["Menyeragamkan kebudayaan", "Mengakui perbedaan sebagai pemersatu", "Memprioritaskan mayoritas", "Menghapus identitas suku", "Membatasi interaksi"], a: 1 },
+        { q: "Rumah Banua Tada Sulawesi Tenggara mencerminkan nilai semboyan karena dibangun dengan...", o: ["Sistem politik modern", "Prinsip kearifan lokal & harmoni", "Aturan hukum formal", "Sistem ekonomi luar", "Pertahanan militer"], a: 1 },
+        { q: "Berikut ini contoh yang BUKAN pengamalan Bhinneka Tunggal Ika di sekolah yaitu...", o: ["Berteman tanpa bedakan ras", "Menghargai opini teman", "Memberi ruang ibadah", "Hanya memilih ketua dari sesama daerah", "Gotong royong kelas"], a: 3 },
+        { q: "Mengapa keberagaman suku budaya di Indonesia tidak boleh memicu perpecahan?", o: ["Karena hukumnya sangat kejam", "Sebab keberagaman kekayaan pemersatu tekad", "Karena bahasanya seragam", "Budaya asing lebih dominan", "Wilayahnya tidak luas"], a: 1 }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let selectedAns = null;
+
+    function loadQuestion() {
+        selectedAns = null;
+        if(currentIdx < questions.length) {
+            const data = questions[currentIdx];
+            document.getElementById("question-text").innerText = `${currentIdx + 1}. ${data.q}`;
+            document.getElementById("quiz-progress").innerText = `Soal ${currentIdx + 1} dari ${questions.length}`;
+            
+            const optionsUl = document.getElementById("options-list");
+            optionsUl.innerHTML = "";
+            
+            data.o.forEach((opt, index) => {
+                const li = document.createElement("li");
+                li.className = "option-item";
+                li.innerText = `${String.fromCharCode(65 + index)}. ${opt}`;
+                li.onclick = () => selectOption(li, index);
+                optionsUl.appendChild(li);
+            });
+            document.getElementById("next-btn").innerText = (currentIdx === questions.length - 1) ? "Selesai" : "Lanjut";
+        } else {
+            showResult();
+        }
+    }
+
+    function selectOption(element, index) {
+        document.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+        element.classList.add('selected');
+        selectedAns = index;
+    }
+
+    function nextQuestion() {
+        if(selectedAns === null) {
+            alert("Silakan pilih salah satu jawaban terlebih dahulu!");
+            return;
+        }
+        if(selectedAns === questions[currentIdx].a) {
+            score += 10;
+        }
+        currentIdx++;
+        loadQuestion();
+    }
+
+    function showResult() {
+        const quizBox = document.getElementById("quiz-box");
+        quizBox.innerHTML = `
+            <div class="result-screen">
+                <h3>Evaluasi Selesai!</h3>
+                <div class="score-big">${score}</div>
+                <p>Selamat telah menyelesaikan materi Fase E.</p>
+                <button class="action-btn" style="margin-top:15px;" onclick="resetQuiz()">Ulangi Kuis</button>
+            </div>
+        `;
+        document.getElementById("quiz-progress").innerText = "";
+    }
+
+    function resetQuiz() {
+        currentIdx = 0;
+        score = 0;
+        // Kembalikan struktur awal kuis
+        document.getElementById("quiz-box").innerHTML = `
+            <div class="question-text" id="question-text">Memuat pertanyaan...</div>
+            <ul class="options-list" id="options-list"></ul>
+            <div class="quiz-nav">
+                <span id="quiz-progress" style="font-size: 0.85rem; color:#94a3b8; align-self:center;"></span>
+                <button class="action-btn" id="next-btn" onclick="nextQuestion()">Lanjut</button>
+            </div>
+        `;
+        loadQuestion();
+    }
+
+    // Inisialisasi Kuis Pertama Kali
+    loadQuestion();
+</script>
+
+</body>
+</html>
